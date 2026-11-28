@@ -37,7 +37,7 @@ beforeEach(async()=>{
 after(async()=>{await db?.close();});
 
 test('off by default; both global gates required; allowlist and sender are enforced',()=>{
-  assert.equal(defaults().enabled,false);assert.equal(defaults().swearing,false);
+  assert.equal(defaults().enabled,false);
   assert.equal(available(hash),true);assert.equal(available(phoneKey(other)),false);
   process.env['ENCOURAGEMENT_READY']='1';assert.equal(available(phoneKey(other)),false);
   process.env['ENCOURAGEMENT_PHONE_TEST_PASSED']='1';assert.equal(available(phoneKey(other)),true);
@@ -58,16 +58,38 @@ test('local calendar schedules survive spring/fall DST, non-hour offsets and qui
   assert.equal(isQuiet(21*60,defaults()),true);assert.equal(isQuiet(9*60,defaults()),false);
   for(const frequency of ['weekly','three'] as const){const at=nextAfter(now,{...defaults(),frequency});assert.equal(localClock(at,'Europe/Oslo').weekday,frequency==='weekly'?2:3);}
 });
-test('reviewed variants are grounded, selected in sequences, adapt to feedback and require swearing opt-in',()=>{
+test('reviewed variants are grounded, selected in sequences and adapt to feedback',()=>{
   assert.equal(variants.length,24);assert.ok(variants.every(v=>v.score>7));
   const p={...defaults(),tone:'direct' as const,content:['recognition','action'] as ('recognition'|'action')[]};
   assert.equal(choose(p,'synthetic',false,[]),undefined);
   p.focus='Take a five-minute walk';const v=choose(p,'synthetic',false,[])!;assert.equal(v.topic,'action');
-  assert.ok(!compose(v,p).includes('fucking'));assert.ok(compose(v,{...p,swearing:true}).includes('fucking'));
+  assert.ok(compose(v,p).includes(p.focus));
   const next=choose(p,'synthetic',false,[{variant:v.id,feedback:'less'}])!;assert.notEqual(next.id,v.id);
   assert.ok(Array.from({length:30},(_,i)=>choose(p,String(i),false,[{variant:v.id,feedback:'more'}])?.id).includes(v.id));
   assert.notEqual(choose({...defaults()},'same',false,[{variant:variants[0]!.id,feedback:null}])?.id,variants[0]!.id);
   const html=encouragementSection({preferences:{...p,focus:'"><script>alert(1)</script>'},history:[]});assert.ok(!html.includes('<script>alert'));assert.ok(html.includes('&lt;script&gt;'));
+});
+test('Direct texts and account settings ignore the legacy strong-language preference',options,async()=>{
+  const submitted=parsePreferences(form({tone:'direct',swearing:'yes'}));
+  assert.equal('swearing' in submitted,false);
+  await save(submitted);
+  await db!.sql`update encouragement_preferences set swearing=true,next_at=${now} where phone_hash=${hash}`;
+  const stored=await loadPreferences(db!.sql,hash);
+  assert.equal(stored.tone,'direct');
+  assert.equal('swearing' in stored,false);
+  const direct=variants.filter(variant=>variant.tone==='direct');
+  assert.equal(direct.length,6);
+  for(const variant of direct){
+    const preferences={...stored,focus:'drawing for fun',swearing:true};
+    assert.equal(compose(variant,preferences).split('\n')[0],`8&80: ${variant.text.replace('{{focus}}',preferences.focus)}`);
+  }
+  const html=encouragementSection({preferences:stored,history:[]});
+  assert.doesNotMatch(html,/name="swearing"|Strong language/);
+  assert.equal(await queueEncouragement(deps(),now),1);
+  const [message]=await db!.sql`select id from message_outbox where kind='encouragement'`;
+  assert.equal(await dispatchMessage(deps(),message!['id'],now),'accepted');
+  assert.equal(sent.length,1);
+  assert.ok(direct.filter(variant=>variant.topic==='encouragement').some(variant=>sent[0]===compose(variant,stored)));
 });
 test('no preference row creates no message; consent is recorded, focus encrypted and first send is future',options,async()=>{
   assert.equal(await queueEncouragement(deps(),now),0);assert.equal((await loadPreferences(db!.sql,hash)).enabled,false);

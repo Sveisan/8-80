@@ -19,7 +19,6 @@ export function encouragementSection(view:EncouragementView):string{
       ${select('frequency','Frequency',[['weekly','Once a week — Tuesday'],['three','Three times a week — Monday, Wednesday, Friday'],['daily','Daily']],p.frequency)}
       <p class="hint">At most one per day. The first message is on a future scheduled day, from 10:00 in your chosen timezone, outside quiet hours. Missed messages are skipped.</p>
       ${select('tone','Tone',[['gentle','Gentle'],['practical','Practical'],['playful','Playful'],['direct','Direct']],p.tone)}
-      <label><input type="checkbox" name="swearing" value="yes"${p.swearing?' checked':''}> Strong language is welcome with direct wording.</label>
       <fieldset><legend>Message types</legend>
         ${[['encouragement','A little encouragement'],['recognition','Recognition of actions I have reported completing'],['action','A nudge about my chosen focus below']].map(([v,t])=>`<label><input type="checkbox" name="content" value="${v}"${p.content.includes(v as Preferences['content'][number])?' checked':''}> ${t}</label>`).join('')}
       </fieldset>
