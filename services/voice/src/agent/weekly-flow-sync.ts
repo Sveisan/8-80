@@ -67,6 +67,7 @@ function heads(value: unknown): { active: WeeklyFlow | null; draft: WeeklyFlow |
 // PR62/64 source a84de859 pins the phone-tested v6 appointment graph.
 // PR65 source 294f363 pins the v7 map-repair and reaction graph.
 // Release ca635f1 pins the first-call graph before the new opening. Its return graph is unchanged.
+// PR91 pins both graphs before the Alex-inspired contextual questions and reflection.
 // Only attached tool IDs vary per agent. Matching a policy label or topology is
 // insufficient: a manually edited prompt must not be silently overwritten.
 const previousGraphDigests = {
@@ -78,7 +79,8 @@ const previousGraphDigests = {
     '645ed965255e49963127a39ad2f2b038d1f9f435de162e610ac574ad5a3c7ee4',
     '0b85a7a5f5eb3ab8727def5a571dd4d897aa8a96d987ca9420bb3fc832f9ed3b',
     'b863f8098f6d6bb0f26293399c9b9db7f4652070aa70825ae9248c37fdfd60e0',
-    '74940e93600ca8590dc44a1c22af8231dec48c8290c8ea7e80fd19de02cdb627'],
+    '74940e93600ca8590dc44a1c22af8231dec48c8290c8ea7e80fd19de02cdb627',
+    'f414df07d898d07495505db84455f601e61735dcb3013dceeabdde234dff4c16'],
   return: ['70133db7a71d2a03a6604ca1ae6ab7c79f443289befdda34e75684466879163e',
     '3d0b35bcc55bc9bc1c26321d5a1dce74a2ca0705ff6bcc46fcb2db32b6a0bff9',
     '15aace53134f9622f4959ccde308ea00f47d9936dd1873fb5e1711bb541dce5b',
@@ -86,7 +88,8 @@ const previousGraphDigests = {
     '5971985ff0719c38b300cfe8ba852803bc931d1c3e0f1e856842cd1309b48d48',
     '960d83f793e23294644b519785fadcd80823cb202ce24f11a28c2aaf814bc01c',
     '810eea7dfb9d7107b528ac8c4acfe3b03eaadd20a3ca6e52284a2c8b83259093',
-    '64dff79c2e8056969f23a21b1d5dc851b8b23a851fdf85dec9bced3f38f35193'],
+    '64dff79c2e8056969f23a21b1d5dc851b8b23a851fdf85dec9bced3f38f35193',
+    '9e823cb0ddce36e601c8300245d03ff46a97a3e9a2f25d776d87f11b9fca86e5'],
 };
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);

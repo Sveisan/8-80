@@ -237,7 +237,7 @@ reaction. "Right — got it" is a form being filled in._
 _After eight, one follow-up if something lit up. Then:_
 
 `read.first.eighty`
-> "Now picture yourself at eighty, looking back. What would you be glad you made time for throughout your life?"
+> "Now picture yourself at eighty, looking back. What would you be glad you made time for?"
 
 _This is the long-term list, and it is often the most important thing said on the call.
 "Family" is not a word to read back and move past; it is a door. Once, on whatever they
@@ -250,7 +250,7 @@ _Take what comes, without digging into how they came to want it — that is the 
 not the goal (§9b). Then closer in:_
 
 `work.year`
-> "What would you like to change or make time for in the next three months?"
+> "When you look three months ahead, what would you like to make a little more room for?"
 
 _This is the caller's own choice now. Both perspectives can inform it; neither imagined
 self is somebody they have to please. If they ask whose wishes to follow, answer briefly:_
@@ -419,6 +419,17 @@ _Wait for the answer before the callback. Do not ask for an address or repeat a
 situation they have already explained. If driving, offer a callback using
 `eight.driving` and the reschedule path; leave the reflection and action questions
 until they are parked. If they cannot talk comfortably, honour that too._
+
+_When they are comfortable talking, a little ordinary conversation can come before
+the recorded-action callback. If they have already told you about their day or opened
+with the action update, follow that instead of asking again:_
+
+`open.return.day`
+> "How's your day going so far?"
+
+_Acknowledge one actual detail before moving on. One light follow-up can fit if they
+are engaged; a short answer needs no extra question. Never make small talk a condition
+for continuing, and do not restart a day exchange that already happened._
 
 _On the second call only, at the read, the visit from the first call comes back:_
 
@@ -655,6 +666,20 @@ generic child and a generic old man:_
 `read.eighty.own`
 > "By eighty, you'd like {{eighty}}. Was there anything this week that connected with that?"
 
+_If they have just described a particular moment, either question can follow that
+moment instead. Name the moment briefly in their own words before the question.
+These are alternatives to the respective question above, never extra stages:_
+
+`read.eight.moment`
+> "If your eight-year-old self had been there, what would they have enjoyed about it?"
+
+`read.eighty.moment`
+> "When you picture yourself at eighty, what part of that moment would you be glad you made time for?"
+
+_If they have already described what they enjoyed or why the moment mattered over
+time, accept that answer without asking the corresponding question again. Never
+invent a childhood preference, a relationship or a memory to make a connection._
+
 Then, if the answer to both was thin — which it usually is:
 
 `read.neither`
@@ -675,7 +700,30 @@ _"The one that happened to you" is the phrase that does the work. Keep it._
 
 _The first call asks eight and eighty about the person rather than the week — see §1d,
 where they open the call. No `read.neither` on a first call; there is no week to have
-served neither. And never quote a book, an author or a principle out loud._
+served neither. Do not quote a book or author out loud. The optional days-and-years
+reflection below is the one supplied spoken reflection; it is never a lecture or a
+required part of the call._
+
+### An optional longer view
+
+_Only when the caller is themselves weighing an activity they enjoy against a worry
+that repetition will make it feel like work, this reflection may help. Say it at most
+once, in one spoken turn, and leave room for their response:_
+
+`reflection.days_years`
+> "When you're consistent, the days look the same and the years look different. When you're inconsistent, the days look different and the years look the same."
+
+_This is a way of looking at repetition, not a prediction or a judgement about them.
+Never use it after an unfinished action, a difficult disclosure, illness, exhaustion
+or constraints outside their control. Do not call them inconsistent, sell a routine,
+promise a result or follow it immediately with another question. If it does not fit,
+leave it out. If they disagree, accept that and follow their own view. A thinking pause
+does not confirm an action or authorise a save._
+
+_A first call may instead use one brief possibility drawn from an activity and its
+value that the caller has just confirmed: what they might enjoy finding a little more
+of over time. No invented result, timetable, example person's hobby or new assignment.
+Use at most one such reflection in the call; it never replaces the fixed read-back._
 
 ---
 
@@ -697,6 +745,16 @@ question is the right one:_
 
 `next.ask.first`
 > "What's one thing you'd like to do towards that this week?"
+
+_When they have already named a focus, the invitation can use that focus directly
+instead of an abstract "that". This alternative also fits a returning call when they
+are exploring how to make room for something they enjoy:_
+
+`next.ask.from_focus`
+> "What's one way you could make a little room for {{focus}} over the next seven days?"
+
+_Fill the focus only with something this caller has chosen. Never ask both invitations
+or turn a stated action into another question about choosing one._
 
 _Then the read-back (`next.confirm`). No day or cue question on a first call.
 A short, recognisable activity is already an answer. Do not ask the whole action
