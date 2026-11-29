@@ -1,3 +1,4 @@
+import { pilotAllowed, startTalk, talkPage } from './talk/pilot.ts';
 import { stripePilotCheckout } from './billing/pilot-checkout.ts';
 import { pilotFollowupRoute } from './weekly/pilot-followup.ts';
 import { dispatchUnblockIncidentAlerts } from './unblock/incidents.ts';
@@ -530,6 +531,27 @@ export function controlPlane(deps: LoopDeps, secret: string | readonly string[] 
 
       // The same page, for the browser that signed up. See BROWSER below for
       // what this is and why it is not a login.
+      if (url.pathname === '/me/talk/client.js' && req.method === 'GET') {
+        res.writeHead(200, { 'content-type': 'text/javascript', 'x-content-type-options': 'nosniff' });
+        return res.end(readFileSync(new URL('./talk/client.js', import.meta.url)));
+      }
+      if (url.pathname === '/me/talk') {
+        res.setHeader('cache-control', 'no-store');
+        const code = cookieOf(req, BROWSER);
+        const opened = code && await new Links(deps.store.raw).open(code, new Date(), 'browser');
+        if (!opened || !opened.ok) return send(res, 403, { error: 'Sign in to start.' });
+        const hash = opened.claims.phoneHash;
+        if (!pilotAllowed(hash, await accountState(deps.store.raw, hash))) return send(res, 403, { error: 'Pilot access unavailable.' });
+        if (req.method === 'GET') return html(res, 200, talkPage(), {
+          'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self' wss://api.elevenlabs.io; frame-ancestors 'none'; base-uri 'none'",
+          'permissions-policy': 'microphone=(self)',
+        });
+        if (req.method !== 'POST') return send(res, 405, { error: 'Method unavailable.' });
+        if (crossSite(req) || !req.headers.origin) return send(res, 403, { error: 'Forbidden.' });
+        const form = new URLSearchParams((await rawBody(req, 96_000)).toString('utf8'));
+        const result = await startTalk(hash, form.get('provider') || '', form.get('sdp') || '');
+        return send(res, result.status, result.body);
+      }
       if (url.pathname === '/me') {
         const code = cookieOf(req, BROWSER);
         const opened = code ? await new Links(deps.store.raw).open(code, new Date(), 'browser') : undefined;
@@ -582,6 +604,7 @@ async function yourPage(
     const next = account?.next;
     return {
       via,
+      talkPilot: via === 'browser' && pilotAllowed(phoneHash, account),
       account,
       ...(account?.skipUndo && !before ? { skipUndo: {
         receipt: skipReceipt(phoneHash, account.skipUndo),
