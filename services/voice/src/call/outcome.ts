@@ -170,12 +170,15 @@ export function settle(transcript: CallTranscript, script: ScriptLines, now = ne
     && current.text.length <= 240 && callerSupportedProposal(current.text, transcript.turns.slice(Math.max(withdrawalAt, declinedAt) + 1, positions[currentSpan.start])) ? current.text : undefined;
   const map = weeklyReadBackSpan(said, script, 'read.first.keep');
   const selves = map?.values;
+  const noPrevious = script.get('open.return.no_action');
+  const week = noPrevious && said.some(t => carries(t, noPrevious)) ? undefined : lastWeek(said, script);
 
   // A call moved before it got anywhere is not a failed call and not a week
   // that happened. It is an appointment, and the only thing to carry out of it
   // is the time. Recording it as completed would make next week's call open by
   // asking what happened to a commitment nobody ever made.
-  if (callAgain && !commitment && !selves && !noAction && transcript.durationMs < TOO_SHORT_MS) {
+  const hasSubstantiveResult = !!commitment || !!selves || noAction || week === 'done';
+  if (callAgain && !hasSubstantiveResult && transcript.durationMs < TOO_SHORT_MS) {
     return {
       status: 'rescheduled',
       callAgain,
@@ -185,7 +188,7 @@ export function settle(transcript: CallTranscript, script: ScriptLines, now = ne
 
   // Their own eight and eighty, and an assumption they chose to test — each
   // taken from the line where the mentor read it back, like the commitment.
-  if (!commitment && !selves && !noAction && transcript.durationMs < TOO_SHORT_MS) {
+  if (!hasSubstantiveResult && transcript.durationMs < TOO_SHORT_MS) {
     return { status: 'interrupted', note: 'conversation ended before a substantive exchange' };
   }
   // A correction says back only the part that changed. A newer complete map
@@ -199,8 +202,6 @@ export function settle(transcript: CallTranscript, script: ScriptLines, now = ne
     }
   }
   const belief = readBack(said, script.get('belief.name'))?.['belief'];
-  const noPrevious = script.get('open.return.no_action');
-  const week = noPrevious && said.some(t => carries(t, noPrevious)) ? undefined : lastWeek(said, script);
   const wantsSlotChange = said.some(t => containsWeeklyLine(t, script, 'setup.change_slot'));
   const mappedAt = mapEnd < 0 ? -1 : positions[mapEnd] ?? -1;
   const confirmedAt = transcript.turns.findLastIndex(t => t.speaker === 'agent' && containsWeeklyLine(t.text, script, 'onboarding.confirmed'));

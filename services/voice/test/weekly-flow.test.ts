@@ -24,6 +24,26 @@ test('both first-call voice flows receive the new day-to-eight transition', () =
   }
 });
 
+test('both return flows repair unclear turns and preserve the caller’s floor before farewell', () => {
+  for (const role of weeklyFlowRoles.filter(role => role.endsWith('return'))) {
+    const flow = weeklyFlow(role);
+    const conversation = flow.nodes.find(node => node.key === 'conversation')!;
+    const text = String(conversation.config?.system_prompt_override);
+    assert.ok(text.includes(script.get('open.return.recover')!));
+    assert.ok(text.includes(script.get('read.return.recover')!));
+    assert.match(text, /Follow the driving callback rule immediately/);
+    assert.match(text, /A perspective the caller volunteers counts as answered/);
+    assert.match(text, /before the full read-back/);
+    for (const key of ['conversation', 'action_answer', 'post_action']) {
+      const node = flow.nodes.find(node => node.key === key)!;
+      const close = (node.config?.exit_conditions as Array<{name: string; description: string}>).find(condition => condition.name === 'caller_done');
+      assert.match(close?.description ?? '', /followed by a question, feedback or a new topic is an open turn/);
+      assert.match(close?.description ?? '', /clarify whether the answer or the call is done/);
+      assert.match(close?.description ?? '', /direct request to end the call still qualifies immediately/);
+    }
+  }
+});
+
 test('statement handoffs speak an entry question while answer checkpoints retain a silent entry', () => {
   for (const role of weeklyFlowRoles) {
     const flow = weeklyFlow(role);

@@ -63,6 +63,7 @@ export async function composeExport(
     field('export.slot', slot),
     field('export.calls', String(Math.max(0, caller.callNumber - 1))),
     field('export.commitment', caller.lastCommitment ? `${caller.lastCommitment}${caller.lastCommitmentDay ? `, ${caller.lastCommitmentDay}` : ''}` : undefined),
+    field('export.completed_commitment', caller.lastCompletedCommitment),
     field('export.since', row?.created_at.toISOString().slice(0, 10)),
     field('export.billing', row ? billing(row.billing_status, row.trial_ends_at) : undefined),
   ].filter((f): f is string => Boolean(f));

@@ -75,6 +75,8 @@ export const callers = pgTable(
     lastCommitmentEnc: text('last_commitment_enc'),
     /** The day they named. A weekday name on its own tells nobody anything. */
     lastCommitmentDay: text('last_commitment_day'),
+    /** Most recent completed action, retained as encrypted history. */
+    lastCompletedCommitmentEnc: text('last_completed_commitment_enc'),
     consecutiveUndone: integer('consecutive_undone').notNull().default(0),
     /** Weeks the commitment came back done, partly done, or not. Counts only. */
     weeksDone: integer('weeks_done').notNull().default(0),

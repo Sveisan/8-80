@@ -43,6 +43,7 @@ export class FileStore implements Store {
         onboardingCompletedAt: raw['onboardingCompletedAt'] as string | undefined,
         lastCommitment: typeof sealed === 'string' && sealed ? decrypt(sealed) : undefined,
         lastCommitmentDay: raw['lastCommitmentDay'] as string | undefined,
+        lastCompletedCommitment: open(raw['lastCompletedCommitment']),
         consecutiveUndone: Number(raw['consecutiveUndone'] ?? 0),
         weeksDone: Number(raw['weeksDone'] ?? 0),
         weeksPartly: Number(raw['weeksPartly'] ?? 0),
@@ -61,21 +62,22 @@ export class FileStore implements Store {
 
   async record(phone: string, outcome: CallOutcome): Promise<void> {
     const before = await this.load(phone);
-    // Missing extraction preserves memory; an explicit no-action choice clears it.
-    const commitment = outcome.noAction ? undefined : outcome.commitment ?? before.lastCommitment;
+    const week = before.callNumber > 1 ? outcome.lastWeek : undefined;
+    const completed = week === 'done' ? before.lastCommitment : undefined;
+    const completedHistory = completed ?? before.lastCompletedCommitment;
+    const commitment = outcome.noAction ? undefined : outcome.commitment ?? (completed ? undefined : before.lastCommitment);
+    const day = outcome.noAction ? undefined : outcome.commitment ? outcome.day : completed ? undefined : before.lastCommitmentDay;
     const eight = outcome.eight ?? before.eight;
     const eighty = outcome.eighty ?? before.eighty;
     const belief = outcome.belief ?? before.belief;
     const goals = outcome.goals ?? before.goals;
-    if ((commitment || eight || eighty || belief || goals) && !hasKey()) {
+    if ((commitment || completedHistory || eight || eighty || belief || goals) && !hasKey()) {
       log('store.not_written', { reason: 'DATA_ENCRYPTION_KEY is unset, and what they said is not going to disk in the clear' });
       return;
     }
 
     // A first call has no last week to have a verdict about, whatever the
     // transcript reader concluded from it.
-    const week = before.callNumber > 1 ? outcome.lastWeek : undefined;
-
     mkdirSync(this.dir, { recursive: true });
     writeFileSync(
       this.path(phone),
@@ -88,7 +90,8 @@ export class FileStore implements Store {
           language: before.language,
           voice: before.voice,
           lastCommitment: commitment ? encrypt(commitment) : undefined,
-          lastCommitmentDay: outcome.noAction ? undefined : outcome.commitment ? outcome.day : before.lastCommitmentDay,
+          lastCommitmentDay: day,
+          lastCompletedCommitment: completedHistory ? encrypt(completedHistory) : undefined,
           // A week not established leaves every count where it was — and a
           // first call cannot establish one, because there was no week before
           // it. See the same guard in store/postgres.ts for what it cost.

@@ -420,6 +420,18 @@ situation they have already explained. If driving, offer a callback using
 `eight.driving` and the reschedule path; leave the reflection and action questions
 until they are parked. If they cannot talk comfortably, honour that too._
 
+_If they mention a meeting or you are unsure whether they can talk, use this once
+in place of repeating the location question:_
+
+`open.return.recover`
+> "Is now still a good time, or would later be easier?"
+
+_If the caller has stopped after an unclear reflection and one clarification
+fails to recover the thought, give them a choice and let them answer._
+
+`read.return.recover`
+> "Would you like to move on, or leave it there for today?"
+
 _On the second call only, at the read, the visit from the first call comes back:_
 
 `eight.door`
@@ -2050,6 +2062,9 @@ is short, and the first line should let somebody see that before they read a wor
 
 `export.commitment`
 > "Last thing you said you'd do"
+
+`export.completed_commitment`
+> "Most recent action you reported completing"
 
 `export.since`
 > "Signed up"

@@ -189,22 +189,22 @@ for (const version of ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8']) {
   });
 }
 
-test('the approved predecessor can receive the new opening without publishing a return flow', async () => {
+test('the live first-call flows stay in place when the two return flows receive the listening update', async () => {
   const fixture = readFileSync(new URL('./fixtures/weekly-flow-opening-predecessor.json.br', import.meta.url));
   const { flows } = JSON.parse(brotliDecompressSync(fixture).toString()) as { flows: { first: WeeklyFlow; return: WeeklyFlow } };
   const s = setup();
-  const firstCalls = [env.SPEECHIFY_DIALOGUE_FIRST_CALL_AGENT_ID, env.SPEECHIFY_DIALOGUE_FEMALE_FIRST_CALL_AGENT_ID];
-  for (const { id } of privateFlowTargets(env)) {
-    s.flows.set(id, { active: bindHistoricalFixture(flows[firstCalls.includes(id) ? 'first' : 'return']) });
+  const returns = [env.SPEECHIFY_DIALOGUE_AGENT_ID, env.SPEECHIFY_DIALOGUE_FEMALE_AGENT_ID];
+  for (const { id, role } of privateFlowTargets(env)) {
+    s.flows.set(id, { active: role.endsWith('first') ? bindWeeklyFlow(weeklyFlow(role), tools) : bindHistoricalFixture(flows.return) });
   }
   const result = await syncWeeklyFlows(s.api, { ...s.options, mode: 'activate' });
   assert.ok(result.roles.every(role => role.activeMatches));
   assert.deepEqual(s.events.filter(event => event.endsWith('/publish')).sort(),
-    firstCalls.map(id => `POST /v1/agents/${id}/flow/publish`).sort());
+    returns.map(id => `POST /v1/agents/${id}/flow/publish`).sort());
 
-  const changed = bindHistoricalFixture(flows.first);
-  changed.nodes.find(node => node.key === 'introduction')!.config!.system_prompt_override += '\nUnreviewed edit.';
-  s.flows.set(firstCalls[0]!, { active: changed });
+  const changed = bindHistoricalFixture(flows.return);
+  changed.nodes.find(node => node.key === 'conversation')!.config!.system_prompt_override += '\nUnreviewed edit.';
+  s.flows.set(returns[0]!, { active: changed });
   s.events.length = 0;
   await assert.rejects(syncWeeklyFlows(s.api, s.options), /unrelated flow/);
   assert.ok(!s.events.some(event => /^(PUT|POST) /.test(event)));

@@ -74,6 +74,7 @@ export class PostgresStore implements Store {
       rehearseFirstCall: row.rehearseFirstCall,
       lastCommitment: row.lastCommitmentEnc ? decrypt(row.lastCommitmentEnc) : undefined,
       lastCommitmentDay: row.lastCommitmentDay ?? undefined,
+      lastCompletedCommitment: row.lastCompletedCommitmentEnc ? decrypt(row.lastCompletedCommitmentEnc) : undefined,
       consecutiveUndone: row.consecutiveUndone,
       weeksDone: row.weeksDone,
       weeksPartly: row.weeksPartly,
@@ -103,6 +104,7 @@ export class PostgresStore implements Store {
     const belief = outcome.belief ? encrypt(outcome.belief) : null;
     const goals = outcome.goals ? encrypt(outcome.goals) : null;
     const at = new Date(outcome.at);
+    const completedPrevious = sql`${!!(outcome.lastWeek === 'done')} and ${callers.callNumber} > 1 and ${callers.lastCommitmentEnc} is not null`;
 
     await this.db
       .insert(callers)
@@ -127,10 +129,11 @@ export class PostgresStore implements Store {
           onboarding: sql`case when ${callers.onboarding} in ('complete', 'legacy') then ${callers.onboarding}
             when ${!!outcome.onboardingComplete} then 'complete' else 'in_progress' end`,
           onboardingCompletedAt: sql`coalesce(${callers.onboardingCompletedAt}, ${outcome.onboardingComplete ? at.toISOString() : null})`,
-          // An incomplete extraction preserves memory. An explicit decision
-          // not to choose an action clears it, so it is not quoted as last week.
-          lastCommitmentEnc: sql`case when ${!!outcome.noAction} then null else coalesce(${commitment}, ${callers.lastCommitmentEnc}) end`,
-          lastCommitmentDay: sql`case when ${!!outcome.noAction || !!outcome.commitment} then ${outcome.noAction ? null : outcome.day ?? null} else ${callers.lastCommitmentDay} end`,
+          // Retire the action the caller finished, and keep that memory separate
+          // from any new action they agreed to in this conversation.
+          lastCompletedCommitmentEnc: sql`case when ${completedPrevious} then ${callers.lastCommitmentEnc} else ${callers.lastCompletedCommitmentEnc} end`,
+          lastCommitmentEnc: sql`case when ${!!outcome.noAction} then null when ${commitment}::text is not null then ${commitment} when ${completedPrevious} then null else ${callers.lastCommitmentEnc} end`,
+          lastCommitmentDay: sql`case when ${!!outcome.noAction} then null when ${!!outcome.commitment} then ${outcome.day ?? null} when ${completedPrevious} then null else ${callers.lastCommitmentDay} end`,
           // Each kept until a later call reads a new one back.
           eightEnc: sql`coalesce(${eight}, ${callers.eightEnc})`,
           eightyEnc: sql`coalesce(${eighty}, ${callers.eightyEnc})`,
