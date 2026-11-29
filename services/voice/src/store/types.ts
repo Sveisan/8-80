@@ -31,6 +31,8 @@ export interface CallerRecord {
   lastCommitment?: string;
   /** The day they named for it. */
   lastCommitmentDay?: string;
+  /** Most recent action the caller reported finishing. Separate from the open action. */
+  lastCompletedCommitment?: string;
   /**
    * Weeks in a row the commitment came back undone. Only ever incremented from
    * what the caller actually said, and it changes how the mentor LISTENS —

@@ -162,6 +162,7 @@ async function settleInside(
       delete remembered.commitment;
       delete remembered.day;
       delete remembered.noAction;
+      delete remembered.lastWeek;
       delete remembered.goals;
       delete remembered.onboardingComplete;
     }

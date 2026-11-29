@@ -155,8 +155,10 @@ test('global dialogue-only calls route both voices and settle signed callbacks s
       ['assistant',fill('next.confirm',{commitment:'redo the unchosen flyer'})],['user','Right, thank you.'],['assistant',fill('next.agreed')],['assistant','Goodbye.'],
     ]);
     await post(unconfirmed);await post(unconfirmed);
-    assert.equal((await db!.store.load(phoneA)).lastCommitment,'book alpha lessons','global dialogue-only settlement must reject courtesy as action consent');
-    assert.equal((await db!.store.load(phoneA)).callNumber,3,'duplicate return callback cannot advance twice');
+    const afterReturn=await db!.store.load(phoneA);
+    assert.equal(afterReturn.lastCommitment,undefined,'courtesy cannot turn a proposal into a new open action');
+    assert.equal(afterReturn.lastCompletedCommitment,'book alpha lessons','the reported outcome stays in history');
+    assert.equal(afterReturn.callNumber,3,'duplicate return callback cannot advance twice');
     assert.equal((await db!.store.load(phoneB)).callNumber,2,'another caller remains untouched');
     assert.equal(messages.length,3,'the returning call also has exactly one recap');
     assert.doesNotMatch(JSON.stringify(messages),/redo the unchosen flyer/);
@@ -353,6 +355,37 @@ for (const [resultLine, resultField] of [['last.did', 'weeksDone'], ['last.parti
   });
 }
 
+for (const replacement of [undefined, 'label the spare keys']) {
+  test(`a completed action becomes history and the next call gets ${replacement ? 'the new action' : 'a fresh start'}`, options, async () => {
+    await enrol();
+    const previous = 'finish painting the shelf';
+    await db!.store.record(phoneA, { at: now.toISOString(), durationMs: 120_000, commitment: previous, day: 'Monday', onboardingComplete: true });
+    const d = deps();
+    await tick(d, now);
+    const turns: Array<['user' | 'assistant', string]> = [
+      ['assistant', fill('open.return.callback', { commitment: previous })],
+      ['user', 'Yes, the shelf is finished.'],
+      ['assistant', fill('last.did')],
+    ];
+    if (replacement) turns.push(['user', `I want to ${replacement}.`], ['assistant', fill('next.confirm', { commitment: replacement })], ['user', 'Yes.']);
+    const payload = { ...event('wire_1', turns), duration_ms: replacement ? 120_000 : 65_000 };
+    await settleConversation(payload, d, undefined, now);
+    await settleConversation(payload, d, undefined, now);
+    const caller = await db!.store.load(phoneA);
+    assert.equal(caller.lastCompletedCommitment, previous);
+    assert.equal(caller.lastCommitment, replacement);
+    assert.equal(caller.lastCommitmentDay, undefined);
+    assert.equal(caller.weeksDone, 1);
+    const [row] = await db!.sql`select last_completed_commitment_enc from callers where phone_hash=${phoneKey(phoneA)}`;
+    assert.ok(row?.['last_completed_commitment_enc']);
+    assert.doesNotMatch(row['last_completed_commitment_enc'], /painting the shelf/);
+    await tick(d, nextWeek);
+    const variables = wire[1]!['dynamic_variables'] as Record<string, string>;
+    assert.equal(variables['last_commitment'], replacement ?? NOTHING_RECORDED);
+    assert.doesNotMatch(JSON.stringify(variables), /painting the shelf/);
+  });
+}
+
 test('no-action clears the old action; incomplete extraction preserves it; a new action clears an old day', options, async () => {
   await enrol();
   await db!.store.record(phoneA, { at: now.toISOString(), durationMs: 100_000, commitment: 'old action', day: 'Monday', onboardingComplete: true });
@@ -372,13 +405,22 @@ test('no-action clears the old action; incomplete extraction preserves it; a new
 });
 
 test('an authenticated correction wins over a delayed call and suppresses its stale recap', options, async () => {
-  await enrol(); await tick(deps(), now);
+  await enrol();
+  await db!.store.record(phoneA, { at: now.toISOString(), durationMs: 120_000, commitment: 'previous action', onboardingComplete: true });
+  await tick(deps(), now);
   const hash = phoneKey(phoneA), before = await readMemory(db!.sql, hash);
   assert.ok(before);
   assert.equal(await correctMemory(db!.sql, hash, before.revision, 'corrected action', 'corrected goals'), 'saved');
-  await settleConversation(event('wire_1', [['user', 'Old action.'], ['assistant', fill('next.confirm', { commitment: 'old action' })]]), deps(), undefined, now);
+  await settleConversation(event('wire_1', [
+    ['assistant', fill('open.return.callback', { commitment: 'previous action' })],
+    ['user', 'Yes, I finished it.'],
+    ['assistant', fill('last.did')],
+    ['user', 'Old action.'],
+    ['assistant', fill('next.confirm', { commitment: 'old action' })],
+  ]), deps(), undefined, now);
   const after = await db!.store.load(phoneA);
   assert.equal(after.lastCommitment, 'corrected action');
+  assert.equal(after.lastCompletedCommitment, undefined);
   assert.equal(after.goals, 'corrected goals');
   assert.equal(messages.length, 0);
   assert.equal((await db!.sql`select reason from message_outbox`)[0]?.['reason'], 'memory_corrected');

@@ -76,6 +76,10 @@ const exit = (condition: string) => ({ type: 'llm_condition' as const, condition
 export function weeklyFlow(role: WeeklyFlowRole): WeeklyFlow {
   const first = role.endsWith('first');
   const script = loadScript();
+  const close = first ? stop : {
+    ...stop,
+    description: stop.description + ' Evaluate the entire latest caller turn before taking this exit. A no to another topic followed by a question, feedback or a new topic is an open turn. Respond to it and give them the floor before closing. After a reflection, "that is it" alone is ambiguous; clarify whether the answer or the call is done. Do not replace an unanswered exercise with a farewell. A clear, direct request to end the call still qualifies immediately.',
+  };
   const common = [
     `MANAGED WEEKLY FLOW ${WEEKLY_FLOW_POLICY}. These phase boundaries override the stage checklist and its old end_call instructions.`,
     'A map or action CONFIRMATION requires a NEW, completed caller answer AFTER its complete read-back, including after corrections or service diversions. Your own last question is not caller input. Never simulate a yes, speak for the caller, or treat a tool return or phase entry as that answer.',
@@ -144,8 +148,10 @@ export function weeklyFlow(role: WeeklyFlowRole): WeeklyFlow {
     );
   } else nodes.push(phase('conversation', [
     'CURRENT PHASE: returning conversation. The greeting has already been spoken; wait for its answer only if it is still unanswered. Follow the callback and caller-choice rules below.',
+    'Follow the latest completed thought before another stage. A perspective the caller volunteers counts as answered: respond to its detail and leave them a turn. If the situation or reflection is unclear, use its single repair and await the choice. Never pair a fresh question with the caller_done exit.',
+    'If the caller chooses an action but a key word was unclear, ask once about that part before the full read-back. Keep the clear part and use the caller’s clarification. If they have not stated a clear action after that, leave the choice open and do not guess.',
     'After the COMPLETE fixed action-confirmation question END the spoken turn and leave through action_asked WITHOUT extra speech. The separate action_answer phase waits for agreement. After the resulting marker, post_action owns logistics, any caller-led correction and the mutual close.',
-  ].join('\n\n'), [stop, actionAsked]));
+  ].join('\n\n'), [close, actionAsked]));
   nodes.push(phase('action_answer', [
     'CURRENT PHASE: wait for a NEW answer to the latest COMPLETE fixed action read-back. Do not say the agreed-action marker or begin closing logistics yourself.',
     'On entry, silence, a tool return, a fragment or an unfinished answer: call skip_turn without speech. Only a fresh explicit agreement directly to the complete action read-back allows action_agreed. A courtesy reply is not agreement; use the existing complete read-back repair, then wait.',
@@ -153,7 +159,7 @@ export function weeklyFlow(role: WeeklyFlowRole): WeeklyFlow {
     'A time-change request or another question is a diversion, even when it begins with yes. Only when the referent is genuinely ambiguous, ask which thing the time refers to, then wait. A yes about the weekly call, a reminder, availability or any clarification cannot approve the action. Do not insert the new appointment into the action. After resolving the diversion, if they continue, repeat the COMPLETE fixed action read-back in its own turn and wait for a fresh explicit agreement.',
     `For an action correction, use the full fixed line again: ${script.get('next.confirm')} Then wait for a NEW explicit agreement. Never guess missing content or mark the earlier proposal agreed.`,
     'An explicit choice of no action uses action_declined without a spoken preamble; its say node owns the no-action line. A request to stop uses caller_done. A question about finishing follows CALLER ASKS WHETHER WE ARE DONE, without requiring an action.',
-  ].join('\n\n'), [stop,
+  ].join('\n\n'), [close,
     { name: 'action_agreed', description: 'The latest completed caller turn explicitly approves the action in direct answer to the latest COMPLETE fixed action read-back. It contains no question, correction, qualification or time-change request. After any diversion, a repeated COMPLETE read-back and fresh explicit agreement are required. A leading yes to a service clarification, an earlier yes, silence, thanks, a fragment or a time alone never qualifies.' },
     { name: 'action_declined', description: 'The caller explicitly chooses not to pick or remember an action this week. This is not inferred from silence, shortness, a time-change request, a question about finishing or a correction.' },
   ]));
@@ -164,12 +170,13 @@ export function weeklyFlow(role: WeeklyFlowRole): WeeklyFlow {
   nodes.push(phase('post_action', [
     'CURRENT PHASE: after the action choice. The flow already spoke the agreed-action or no-action marker. Continue from that completed choice and the latest caller contribution. Do not repeat the greeting, map, focus or invitation to choose an action.',
     'This phase\'s opening question about anything else to discuss has already been spoken on entry. Do not repeat it or wait for an acknowledgement of the action marker. Give the caller time to answer this actual question. A clear no directly to it accepts the close; a yes leaves room for their topic. Thanks, okay or silence alone do not answer it or permit a hangup. Follow a substantive topic immediately without another action question.',
+    ...(!first ? ['If their no is followed by a question, you still owe a reply. Answer briefly, drawing on a real detail when useful, and let them respond. Do not take the farewell edge on that turn unless they explicitly request an immediate end.'] : []),
     'Use only known logistics and leave room for questions, feedback or a request to keep talking. An acknowledgement, silence or a request to move the weekly call is not a mutual close. A clear goodbye uses caller_done; the flow alone speaks the farewell.',
     'If the caller reopens their choice, handle later corrections HERE, without returning to conversation or action_answer. Keep the current choice unless they actually change it. An earlier no-action choice does not prevent a new caller-chosen activity.',
     `Read a changed action back with the COMPLETE fixed question: ${script.get('next.confirm')} END the spoken turn there and wait for a NEW explicit answer, including after every correction or service diversion. With no new answer, call skip_turn without speech. Never use a yes to a booking clarification as approval, invent an activity or treat a courtesy reply as agreement.`,
     'Only after that fresh explicit approval may you briefly acknowledge the revised choice and continue. Do not repeat the flow-owned agreed-action marker or claim technical storage succeeded. The strict read-back-plus-caller-answer storage boundary applies to every revision; an acknowledgement alone saves nothing.',
     'A weekly booking change still follows WEEKLY CALL TIME, with the complete fixed call-page explanation and no invented success. A question about finishing still follows CALLER ASKS WHETHER WE ARE DONE. Neither requires an action before the caller can end.',
-  ].join('\n\n'), [stop], script.get('close.flow_offer')!));
+  ].join('\n\n'), [close], script.get('close.flow_offer')!));
   edges.push(
     { from: 'conversation', to: 'action_answer', ...exit('action_asked') },
     { from: 'action_answer', to: 'action_kept', ...exit('action_agreed') },

@@ -1,0 +1,1 @@
+ALTER TABLE "callers" ADD COLUMN "last_completed_commitment_enc" text;

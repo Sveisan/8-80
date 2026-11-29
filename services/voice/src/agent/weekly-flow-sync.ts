@@ -67,6 +67,7 @@ function heads(value: unknown): { active: WeeklyFlow | null; draft: WeeklyFlow |
 // PR62/64 source a84de859 pins the phone-tested v6 appointment graph.
 // PR65 source 294f363 pins the v7 map-repair and reaction graph.
 // Release ca635f1 pins the first-call graph before the new opening. Its return graph is unchanged.
+// Release 1691fba pins the return graph before the returning-call listening changes.
 // Only attached tool IDs vary per agent. Matching a policy label or topology is
 // insufficient: a manually edited prompt must not be silently overwritten.
 const previousGraphDigests = {
@@ -86,7 +87,8 @@ const previousGraphDigests = {
     '5971985ff0719c38b300cfe8ba852803bc931d1c3e0f1e856842cd1309b48d48',
     '960d83f793e23294644b519785fadcd80823cb202ce24f11a28c2aaf814bc01c',
     '810eea7dfb9d7107b528ac8c4acfe3b03eaadd20a3ca6e52284a2c8b83259093',
-    '64dff79c2e8056969f23a21b1d5dc851b8b23a851fdf85dec9bced3f38f35193'],
+    '64dff79c2e8056969f23a21b1d5dc851b8b23a851fdf85dec9bced3f38f35193',
+    '9e823cb0ddce36e601c8300245d03ff46a97a3e9a2f25d776d87f11b9fca86e5'],
 };
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
