@@ -34,6 +34,8 @@ Owner content review, 19 November 2026: **Chapter 11, Passing It On, is approved
 
 Owner content review, 19 November 2026: **Chapter 12, Home by a New Road, is approved as written**, including its return-home picture, three themes, new-wish follow-up, programme-year read-back and Home close within the presented shared conversation flow. All twelve chapters are now owner-approved in the local review source. No chapter-specific wording was changed to record this decision. Final light-call timing and matching wording, provider publication, deployment, real-call verification and operational launch approvals remain pending; see [launch approval](launch-approval.md).
 
+Later owner wording review, 19 November 2026: **The revised analogies and theme questions for Chapters 10–12 are approved.** Chapter 10 uses the view of the river from near the top of the hill and revises the Unplanned question. Chapter 11 uses a sign pointing to a bridge and revises the Others on the road question. Chapter 12 uses afternoon sun on the kitchen floor and revises the Here all along question.
+
 The single source of truth is [`services/voice/src/unblock/chapters.ts`](../../services/voice/src/unblock/chapters.ts). Print it with `npm run unblock:chapters` (overview) or `npm run unblock:chapters -- 3 [calls]` (what the voice agent gets for each call of chapter 3, default four calls).
 
 ## The year
@@ -51,9 +53,9 @@ The pictures use familiar situations to make each chapter easier to understand. 
 | 7 | The Craft | Trying a recipe shows what to adjust on the next attempt | One useful skill, a learning source, and a clear next thing to try or change |
 | 8 | Open Ground | The road leaves the trees; the caller chooses whether and how to be seen | One visible act — shown, sent, asked or said out loud |
 | 9 | Reading the Weather | Growing up in a rainy town and recognising familiar weather signs | Their own signals for "on course" and "slow down" |
-| 10 | The View Back | From high up, the whole road behind you | What these months gave them that wasn't the plan |
-| 11 | Passing It On | A marker at a confusing turn for the next traveller | One thing passed on to someone with a wish of their own |
-| 12 | Home by a New Road | Back where you started, and it looks different | The year read back, and their own choice: carry on, rest, or a new wish |
+| 10 | The View Back | The stretch of road beside the river stands out from near the top of the hill | What these months gave them that wasn't the plan |
+| 11 | Passing It On | A sign at a fork points the next traveller towards the bridge | One thing passed on to someone with a wish of their own |
+| 12 | Home by a New Road | Coming home and noticing afternoon sun on the kitchen floor | The year read back, and their own choice: carry on, rest, or a new wish |
 
 The arc of the year mirrors the seven ideas in [articulations](articulations.md): wanting (1), moving (2–4), the hard stretch (5), looking back (6, 10), getting better and being seen (7–9), and home (12).
 

@@ -193,11 +193,11 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     number: 10, slug: 'the-view-back', title: 'The View Back', status: 'approved', readback: 'chapter',
-    analogy: 'From high enough up you can see the whole road behind you, including the stretches that felt like nothing at the time.',
+    analogy: 'When you stop near the top of the hill and look back, you can see where the road ran beside the river. On the way up, you might have been watching where you put your feet. From here, that bit by the water stands out.',
     milestone: "A record of what these months have given you that wasn't the plan.",
     question: "What have you gained that you weren't looking for?",
     themes: [
-      { title: 'Unplanned', saves: 'light', question: "Looking back over these months, what's turned up that you weren't looking for?",
+      { title: 'Unplanned', saves: 'light', question: "Looking back over these months, is there anything you're glad happened that you weren't looking for?",
         followUps: [] },
       { title: 'Seen differently', saves: 'light', question: 'Is there a person, a habit, or a time of day you appreciate more than you used to?',
         followUps: [] },
@@ -209,11 +209,11 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     number: 11, slug: 'passing-it-on', title: 'Passing It On', status: 'approved', readback: 'chapter',
-    analogy: 'Travellers leave things for the people behind them: a marker at a confusing turn, water at the well, a word about the road ahead.',
+    analogy: "You get to a fork in the path and find a little sign with an arrow to the bridge. Somebody who'd been there before took the time to put it up.",
     milestone: "One thing you passed on — help, encouragement or something you've learned — to someone with a wish of their own.",
     question: 'What could you pass on?',
     themes: [
-      { title: 'Others on the road', saves: 'reflect', question: 'Who around you is holding a wish of their own?',
+      { title: 'Others on the road', saves: 'reflect', question: "Is there someone who could use one thing you've learned along the way?",
         followUps: ['Or someone you know of, even from a distance?'] },
       { title: 'What you know now', saves: 'light', question: "What have you learned on this road that might help someone else?",
         followUps: [] },
@@ -225,13 +225,13 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     number: 12, slug: 'home-by-a-new-road', title: 'Home by a New Road', status: 'approved', readback: 'year',
-    analogy: 'At the end of a long journey you come back to where you started, and it looks different — not because it changed, but because you did.',
+    analogy: 'You come home, drop your keys in the usual place and catch the afternoon sun on the kitchen floor. It probably falls there most days. Today you happen to see it.',
     milestone: 'The year read back in your own words, and your own choice about what comes next: carry on, rest, or a new wish.',
     question: "What do you see now that you're back?",
     themes: [
       { title: 'A year ago', saves: 'reflect', question: 'When you think of where you were a year ago, what comes to mind first?',
         followUps: [] },
-      { title: 'Here all along', saves: 'light', question: "What's been here all along that you see differently now?",
+      { title: 'Here all along', saves: 'light', question: "Is there anything that's been here all along that you see a little differently now?",
         followUps: [] },
       { title: 'What next', saves: 'wish', question: 'What do you want next — to carry on with this, to rest, or something new?',
         followUps: ['If it is something new, how would you say it?'] },

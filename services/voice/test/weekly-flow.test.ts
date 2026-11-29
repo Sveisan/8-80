@@ -13,6 +13,17 @@ const c = (text: string): Turn => ({ speaker: 'caller', text });
 const fullMap = script.get('read.first.keep')!.replace('{{eight}}', 'playing games').replace('{{eighty}}', 'time with family').replace('{{goals}}', 'learn to sail');
 const outcome = (turns: Turn[]) => settle({ providerCallId: 'fictional', durationMs: 160_000, turns }, script).outcome;
 
+test('both first-call voice flows receive the new day-to-eight transition', () => {
+  for (const role of weeklyFlowRoles.filter(role => role.endsWith('first'))) {
+    const introduction = weeklyFlow(role).nodes.find(node => node.key === 'introduction');
+    const prompt = String(introduction?.config?.system_prompt_override);
+    assert.match(prompt, /Respond briefly to the detail before changing subject/);
+    assert.ok(prompt.includes(script.get('open.first.transition')!));
+    assert.ok(prompt.includes(script.get('eight.home')!));
+    assert.match(prompt, /Wait for a clear yes before offering the scene/);
+  }
+});
+
 test('statement handoffs speak an entry question while answer checkpoints retain a silent entry', () => {
   for (const role of weeklyFlowRoles) {
     const flow = weeklyFlow(role);

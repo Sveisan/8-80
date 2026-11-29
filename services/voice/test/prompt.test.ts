@@ -116,7 +116,8 @@ test('the first call runs from easy to real: eight, eighty, this year, then the 
   // numbered route, not that independent reminder of the memory contract.
   const at = (s: string) => p.indexOf(s, p.indexOf('1–2. The opening'));
   const order = [
-    'knocking on your door',
+    script.get('open.first.transition')!,
+    script.get('eight.home')!,
     "Now picture yourself at eighty, looking back",
     script.get('work.year')!,
     'Let me say it back.',
@@ -228,15 +229,23 @@ test('no prompt asks for, pins or expects a day for the one thing', () => {
   }
 });
 
-test('the eight-year-old visits their present life at home or out, without homework or a second question', () => {
+test('the eight-year-old visits their present life after a conversation and an invitation', () => {
   const script = loadScript();
   const p = buildInstructions(loadScript(), { callNumber: 1 });
   assert.ok(p.includes(script.get('open.first.first_question')!));
-  assert.match(p, /knocking on your door right now/);
+  assert.match(p, /ask about that detail once and listen/);
+  assert.match(p, /Wait for a clear yes before offering the scene/);
+  assert.match(p, /If they decline, give them the floor/);
+  const home = script.get('eight.home')!;
+  assert.ok(p.includes(home));
+  assert.match(home, /riding on your back/);
+  assert.equal((home.match(/\?/g) ?? []).length, 1);
   const out = script.get('eight.out')!;
   assert.ok(p.includes(out));
   assert.equal((out.match(/\?/g) ?? []).length, 1);
   assert.ok(out.split(/\s+/).length <= 25, 'the outdoor entry must be answerable now');
+  assert.ok(p.includes(`Only if they have trouble answering, ask once: "${script.get('eight.notice')}"`));
+  assert.doesNotMatch(buildInstructions(script, { callNumber: 2 }), /riding on your back|Can I ask you something a bit different\?/);
   assert.doesNotMatch(p, /Next time you walk in your own front door|And for now, a guess/);
   assert.match(p, /let's not do this at the wheel/);
   assert.match(p, /Never ask them to close their eyes/);
