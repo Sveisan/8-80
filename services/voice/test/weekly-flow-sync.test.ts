@@ -189,7 +189,7 @@ for (const version of ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8']) {
   });
 }
 
-test('the approved predecessor can receive the new opening without publishing a return flow', async () => {
+test('the pre-opening predecessor receives both updated conversations without losing edit protection', async () => {
   const fixture = readFileSync(new URL('./fixtures/weekly-flow-opening-predecessor.json.br', import.meta.url));
   const { flows } = JSON.parse(brotliDecompressSync(fixture).toString()) as { flows: { first: WeeklyFlow; return: WeeklyFlow } };
   const s = setup();
@@ -200,11 +200,32 @@ test('the approved predecessor can receive the new opening without publishing a 
   const result = await syncWeeklyFlows(s.api, { ...s.options, mode: 'activate' });
   assert.ok(result.roles.every(role => role.activeMatches));
   assert.deepEqual(s.events.filter(event => event.endsWith('/publish')).sort(),
-    firstCalls.map(id => `POST /v1/agents/${id}/flow/publish`).sort());
+    privateFlowTargets(env).map(({ id }) => `POST /v1/agents/${id}/flow/publish`).sort());
 
   const changed = bindHistoricalFixture(flows.first);
   changed.nodes.find(node => node.key === 'introduction')!.config!.system_prompt_override += '\nUnreviewed edit.';
   s.flows.set(firstCalls[0]!, { active: changed });
+  s.events.length = 0;
+  await assert.rejects(syncWeeklyFlows(s.api, s.options), /unrelated flow/);
+  assert.ok(!s.events.some(event => /^(PUT|POST) /.test(event)));
+});
+
+test('the exact published PR91 graphs upgrade once and an edited PR91 phase blocks all writes', async () => {
+  const fixture = readFileSync(new URL('./fixtures/weekly-flow-pr91-predecessor.json.br', import.meta.url));
+  const { flows } = JSON.parse(brotliDecompressSync(fixture).toString()) as { flows: { first: WeeklyFlow; return: WeeklyFlow } };
+  const s = setup();
+  for (const { role, id } of privateFlowTargets(env)) {
+    s.flows.set(id, { active: bindHistoricalFixture(flows[role.endsWith('first') ? 'first' : 'return']) });
+  }
+  const result = await syncWeeklyFlows(s.api, { ...s.options, mode: 'activate' });
+  assert.ok(result.roles.every(role => role.activeMatches));
+  assert.equal(s.events.filter(event => event.endsWith('/publish')).length, 4);
+  await syncWeeklyFlows(s.api, { ...s.options, mode: 'activate' });
+  assert.equal(s.events.filter(event => event.endsWith('/publish')).length, 4);
+
+  const edited = bindHistoricalFixture(flows.return);
+  edited.nodes.find(node => node.key === 'conversation')!.config!.system_prompt_override += '\nUnreviewed edit.';
+  s.flows.set(env.SPEECHIFY_DIALOGUE_AGENT_ID, { active: edited });
   s.events.length = 0;
   await assert.rejects(syncWeeklyFlows(s.api, s.options), /unrelated flow/);
   assert.ok(!s.events.some(event => /^(PUT|POST) /.test(event)));
