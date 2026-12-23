@@ -7,7 +7,8 @@ const arrow='<svg><use href="#arrow"/></svg>'
 const cta=(action,label)=>'<button class="primary" data-action="'+action+'">'+label+arrow+'</button>'
 const link=(action,label)=>'<button class="how" data-action="'+action+'">'+label+'</button>'
 function render(){
- t={year:products[0],nav:tr('Experiences','Opplevelser'),story:tr('Our story','Historien vår'),calls:tr('My calls','Mine samtaler'),above:tr('8 & 80','8 & 80'),title:tr('Who would you be','Hvor langt'),future:tr('without your limits?','kan du nå?'),lead:tr('Somewhere between the life you live and the life you dream about are answers worth finding','Hva ville du satset alt på hvis du visste at du hadde en sjanse? Finn ut hva som skal til.'),start:tr('Where do I start?','Hvor begynner jeg?'),invited:tr('Start Your Year Ahead','Start Your Year Ahead'),open:tr('Read a sample letter','Les et eksempelbrev'),explore:tr('Explore four experiences','Se de fire opplevelsene'),choose:tr('How big is your dream?','Hva er din største drøm?'),bridge:tr('Pick an ambition. See how each conversation takes it further.','Velg en ambisjon. Se hvordan du kan jobbe med den i fire ulike samtaler.'),why:tr('Why eight and eighty?','Hvorfor åtte og åtti?'),whyText:tr('At eight, what did you want to be before anyone told you how hard it was? At eighty, what would you regret never trying?','Hva ville du bli da du var åtte, før noen fortalte deg hvor vanskelig det var? Når du er åtti, hva vil du angre på at du aldri prøvde?'),privacy:tr('Privacy','Personvern'),top:tr('Back to top ↑','Til toppen ↑'),join:tr('Join the waitlist','Sett meg på venteliste'),next:tr('Keep reading','Les videre'),back:tr('Back','Tilbake')}
+ t={year:products[0],nav:tr('Experiences','Opplevelser'),story:tr('Our story','Historien vår'),calls:tr('My calls','Mine samtaler'),above:tr('8 & 80','8 & 80'),title:tr(questionsEN[0][0],'Hvor langt'),future:tr(questionsEN[0][1],'kan du nå?'),lead:tr('Somewhere between the life you live and the life you dream about are answers worth finding','Hva ville du satset alt på hvis du visste at du hadde en sjanse? Finn ut hva som skal til.'),start:tr('Where do I start?','Hvor begynner jeg?'),invited:tr('Start Your Year Ahead','Start Your Year Ahead'),open:tr('Read a sample letter','Les et eksempelbrev'),explore:tr('Explore four experiences','Se de fire opplevelsene'),choose:tr('How big is your dream?','Hva er din største drøm?'),bridge:tr('Pick an ambition. See how each conversation takes it further.','Velg en ambisjon. Se hvordan du kan jobbe med den i fire ulike samtaler.'),why:tr('Why eight and eighty?','Hvorfor åtte og åtti?'),whyText:tr('At eight, what did you want to be before anyone told you how hard it was? At eighty, what would you regret never trying?','Hva ville du bli da du var åtte, før noen fortalte deg hvor vanskelig det var? Når du er åtti, hva vil du angre på at du aldri prøvde?'),privacy:tr('Privacy','Personvern'),top:tr('Back to top ↑','Til toppen ↑'),join:tr('Join the waitlist','Sett meg på venteliste'),next:tr('Keep reading','Les videre'),back:tr('Back','Tilbake')}
+ questionIndex=0
  document.documentElement.lang=no?'nb':'en'
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t])
  $('.close').ariaLabel=tr('Close','Lukk');$('#menu').ariaLabel=tr('Menu','Meny')
@@ -80,7 +81,33 @@ function join(){
  }
 }
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+const questionsEN=[
+ ['Who would you be','without your limits?'],
+ ['What if you’re','aiming too low?'],
+ ['How extraordinary','could your life be?'],
+ ['Who could','you become?']
+]
+let questionIndex=0,questionTimer,fade
+function rotateQuestions(){
+ clearInterval(questionTimer)
+ fade?.cancel()
+ if(no||paused||document.hidden)return
+ const heading=$('.hero h1')
+ questionTimer=setInterval(()=>{
+  fade=heading.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'})
+  fade.onfinish=()=>{
+   questionIndex=(questionIndex+1)%questionsEN.length
+   const [first,last]=questionsEN[questionIndex]
+   heading.querySelector('span').textContent=first
+   heading.querySelector('i').textContent=last
+   fade.cancel()
+   fade=heading.animate([{opacity:0},{opacity:1}],450)
+  }
+ },6000)
+}
+document.addEventListener('visibilitychange',rotateQuestions)
 function motion(){
+ rotateQuestions()
  document.documentElement.classList.toggle('paused',paused)
  const s=$('.orbit');if(paused)s.pauseAnimations();else s.unpauseAnimations()
  $('.motion').textContent=paused?'▷':'Ⅱ';$('.motion').ariaLabel=paused?tr('Play animation','Spill av animasjon'):tr('Pause animation','Sett animasjon på pause')
