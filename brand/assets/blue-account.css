@@ -38,3 +38,16 @@ html[data-theme] main:not(:has(.account-layout)){margin-block:auto}
 html[data-theme] main>form:has(#phone) + p.hint{margin-block:22px}
 html[data-theme] .account-header-tools .site-theme-toggle:focus-visible{outline:2px solid var(--accent)}
 html[data-theme] body.account-dashboard main{padding-bottom:40px}
+
+/* Keep the clock together as text grows, and keep the undo action within reach. */
+html[data-theme] .call-overview .appointment .appointment-time{font-size:min(var(--text-appointment),20vw)}
+@media(max-width:374px){
+ html[data-theme] body.account-dashboard{padding:6px 4px 24px}
+ html[data-theme] body.account-dashboard main{padding:8px}
+ html[data-theme] .account-header{margin-bottom:6px}
+ html[data-theme] .weekly-account .call-overview{padding:10px;margin-top:6px}
+ html[data-theme] .call-overview .call-controls{gap:6px}
+ html[data-theme] .call-overview .call-controls form{flex-basis:7rem}
+ html[data-theme] .call-controls button{padding-inline:6px}
+ html[data-theme] .call-controls .hint{font-size:.85rem;line-height:1.35}
+}
