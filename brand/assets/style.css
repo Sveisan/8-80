@@ -126,3 +126,7 @@ h1{font-size:min(13vw,72px)}
 .answer{align-self:center;padding:clamp(28px,3.1vw,52px)}
 @media(min-width:801px) and (max-width:1080px){.scene{border-radius:50%;width:94%;margin:auto;overflow:hidden}}
 @media(max-width:800px){.scene{height:auto;aspect-ratio:1.38;overflow:hidden}.scene img{object-position:50% 37%}.scene img[src="unblock.jpg"]{object-position:50% 17%}.scene img[src="self.jpg"]{object-position:50% 20%}}
+.signup-privacy{margin-top:18px;color:#c3d4e7;font-size:14px}
+.signup-privacy summary{cursor:pointer;width:fit-content;padding:7px 0;text-decoration:underline;text-underline-offset:4px}
+.signup-privacy p{font:inherit;line-height:1.6}
+#signup [role=alert]:empty{display:none}
