@@ -130,3 +130,6 @@ h1{font-size:min(13vw,72px)}
 .signup-privacy summary{cursor:pointer;width:fit-content;padding:7px 0;text-decoration:underline;text-underline-offset:4px}
 .signup-privacy p{font:inherit;line-height:1.6}
 #signup [role=alert]:empty{display:none}
+
+html:lang(en) .hero h1{font-size:min(6vw,10.5vh,122px)}
+@media(max-width:800px){html:lang(en) .hero h1{font-size:min(11vw,72px)}}
