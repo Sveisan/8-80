@@ -468,7 +468,7 @@ function accountHeader(script: ScriptLines): string {
   const say = (id: string) => esc(script.get(id) ?? '');
   const help = `<a href="mailto:${esc(config.company.supportEmail() || 'hei@8and80.me')}">${say('page.account.help')}</a>`;
   return `<header class="account-header">
-    <a class="account-brand" href="/"><span class="brand-lockup brand-lockup--wordmark-only">8<i>&amp;</i>80</span></a>
+    <a class="account-brand" href="/start"><span class="brand-lockup brand-lockup--wordmark-only">8<i>&amp;</i>80</span></a>
     <div class="account-header-tools">${themeSwitch}${help}</div>
   </header>`;
 }
