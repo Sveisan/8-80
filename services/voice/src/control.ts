@@ -2,6 +2,7 @@ import { stripePilotCheckout } from './billing/pilot-checkout.ts';
 import { pilotFollowupRoute } from './weekly/pilot-followup.ts';
 import { dispatchUnblockIncidentAlerts } from './unblock/incidents.ts';
 import { qualityRoutes } from './quality/routes.ts';
+import { portfolio, waitlist } from './portfolio.ts';
 import { serveDesignAsset } from './design-system/assets.ts';
 import { setCalendarInvitations, syncCalendarInvitations, useGoogleCalendar } from './calendar/invitations.ts';
 import { countRequest } from './journey/measure.ts';
@@ -225,6 +226,17 @@ export function controlPlane(deps: LoopDeps, secret: string | readonly string[] 
           res.writeHead(303, { location: '/me', 'cache-control': 'no-store' });
           return res.end();
         }
+      }
+
+      if (url.pathname === '/' && req.method === 'GET' && !url.searchParams.has('invite')) {
+        return html(res, 200, portfolio(), { 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" });
+      }
+      if (url.pathname === '/api/waitlist' && req.method === 'POST') {
+        if (req.headers['content-type'] !== 'application/json' || req.headers['sec-fetch-site'] !== 'same-origin') return send(res, 403, {});
+        try {
+          const status = await waitlist(JSON.parse((await rawBody(req, 1024)).toString()), clientOf(req));
+          return send(res, status, { saved: status === 200 });
+        } catch { return send(res, 400, {}); }
       }
 
       if (url.pathname === '/access' || url.pathname === '/access/verify') {

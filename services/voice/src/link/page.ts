@@ -10,7 +10,7 @@ import { maskEmail, type AccountState } from './account.ts';
 import { encouragementSection, type EncouragementView } from '../encouragement/page.ts';
 import type { ScriptLines } from '../script.ts';
 import { describeAppointment, nextSlotAfter, type Slot } from '../schedule/time.ts';
-import { BUSY, MOTION, brandLockup, busyLabel, mascot } from '../signup/mascot.ts';
+import { BUSY, MOTION, busyLabel, mascot } from '../signup/mascot.ts';
 import { bookingDay, bookingDays, dayValue, moveVersion, type MoveDraft } from './move.ts';
 import { feedbackWidget } from '../product-feedback/widget.ts';
 import { googleCalendarConfig, googleCalendarReady } from '../calendar/google-config.ts';
@@ -468,7 +468,7 @@ function accountHeader(script: ScriptLines): string {
   const say = (id: string) => esc(script.get(id) ?? '');
   const help = `<a href="mailto:${esc(config.company.supportEmail() || 'hei@8and80.me')}">${say('page.account.help')}</a>`;
   return `<header class="account-header">
-    <a class="account-brand" href="/start">${brandLockup()}</a>
+    <a class="account-brand" href="/start"><span class="brand-lockup brand-lockup--wordmark-only">8<i>&amp;</i>80</span></a>
     <div class="account-header-tools">${themeSwitch}${help}</div>
   </header>`;
 }
@@ -616,6 +616,7 @@ export function shell(body: string, language = 'en', bodyClass?: 'weekly-account
 ${themeInit}
 <style>${FOUNDATION_CSS}${CONTROL_CSS}${ACCOUNT_CSS}${ACCOUNT_APPEARANCE_CSS}
 </style>
+${bodyClass ? '<link rel="stylesheet" href="/brand/blue-account.css">' : ''}
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}><!--email_off--><main>${accountScript ? accountHeader(accountScript) : themeToolbar}${body}</main>${themeControl}${BUSY}${MOTION}${feedbackWidget()}<!--/email_off--></body>
 </html>`;

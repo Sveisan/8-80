@@ -361,7 +361,8 @@ test('an expired trial remains identifiable after the expiry job has run', optio
 test('privacy headers allow same-origin null-origin forms, but reject unverified null origins', options, async () => {
   await serve(async base => {
     const home = await fetch(`${base}/`, { redirect: 'manual' });
-    assert.equal(home.headers.get('location'), '/access', 'returning callers can enter while signup is closed');
+    assert.equal(home.status, 200);
+    assert.match(await home.text(), /href="\/me"/, 'returning callers can enter while signup is closed');
     const denied = await fetch(`${base}/access`, form({ phone }, { origin: 'null' }));
     assert.equal(denied.status, 403);
     const accepted = await fetch(`${base}/access`, form({ phone }, { origin: 'null', 'sec-fetch-site': 'same-origin' }));
