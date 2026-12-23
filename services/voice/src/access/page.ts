@@ -19,8 +19,12 @@ export function accessPage(script: ScriptLines, { phone = '+47 ', note, memory, 
       <label for="phone">${say('signup.phone')}</label>
       <input id="phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" required maxlength="32" value="${esc(phone)}"${note ? ' aria-describedby="access-error"' : ''}${note === 'signup.error.number' ? ' aria-invalid="true"' : ''} />
       <button class="primary">${say('access.send')}</button>
-    </form><p class="hint">${say('access.help')} <a href="/privacy">${say('access.privacy')}</a></p>
-    <a href="/">${say('access.home')}</a>`, 'en', account ? 'weekly-account' : undefined, account ? script : undefined);
+    </form>${intent ? `<p class="hint">${say('access.help')} <a href="/privacy">${say('access.privacy')}</a></p>` :
+      `<section class="support"><details><summary>Didn’t get a code?</summary>
+        <p class="hint">Check the country code and phone number. If you blocked texts from 8&amp;80, unblock them first.</p>
+        <p class="hint">${say('access.resend.detail')}</p>
+        <a href="/privacy">${say('access.privacy')}</a></details></section>`}
+    <a href="/">${say('access.home')}</a>`, 'en', account || !intent ? 'weekly-account' : undefined, account || !intent ? script : undefined);
 }
 
 export function accessCodePage(script: ScriptLines, id: string, phone: string, note?: string, memory = false, quality = false): string {
@@ -44,5 +48,5 @@ export function accessCodePage(script: ScriptLines, id: string, phone: string, n
       <button>${say('access.resend')}</button>
     </form>
     <p class="hint">${say('access.resend.detail')}</p>
-    <a href="/access${intent ? `?for=${intent}` : ''}">${say('access.change')}</a>`);
+    <a href="/access${intent ? `?for=${intent}` : ''}">${say('access.change')}</a>`, 'en', intent ? undefined : 'weekly-account', intent ? undefined : script);
 }

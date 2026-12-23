@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071831"><title>8&amp;80</title>
+<link rel="icon" href="/brand/star.svg"><link rel="stylesheet" href="/brand/style.css">
+<link rel="preload" as="image" href="/brand/fjord.jpg">
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12H21M14 5L21 12L14 19" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="spark" viewBox="-12 -12 24 24"><path d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12" fill="currentColor"/></symbol></defs></svg>
+<main>
+<section class="hero" id="year">
+<header><a class="logo" href="#year">8<i>&amp;</i>80</a>
+<nav><button data-action="how" data-t="year"></button><a href="#explore" data-t="nav"></a><button data-action="story" data-t="story"></button><a class="mobileCalls" href="/me" data-t="calls"></a></nav>
+<div class="tools"><button class="lang" data-action="lang" aria-label="English / Norsk"><span>EN</span> / <span>NO</span></button><a class="calls" href="/me"><span data-t="calls"></span> ↗</a><button id="menu" aria-label="Menu" aria-expanded="false" data-action="menu">☰</button></div>
+</header>
+<div class="stage">
+<div class="words">
+<div class="eyebrow"><span class="rule"></span><span data-t="above"></span></div>
+<h1><span data-t="title"></span><br><i data-t="future"></i></h1>
+<p class="lead" data-t="lead"></p>
+<div class="actions"><button class="primary" data-action="choose"><span data-t="start"></span><svg><use href="#arrow"/></svg></button><button class="how" data-action="invite" data-t="invited"></button></div>
+</div>
+<div class="flight"><svg class="orbit" viewBox="0 0 800 640" aria-hidden="true">
+<defs><linearGradient id="line"><stop stop-color="#fec785" stop-opacity="0"/><stop offset=".25" stop-color="#ffdaa2"/><stop offset=".76" stop-color="#ffe2aa"/><stop offset="1" stop-color="#ffce8c" stop-opacity="0"/></linearGradient></defs>
+<path id="trail" d="M-90 395Q40 440 136 345C240 242 245 146 372 134S687 224 648 321S506 539 384 488S372 268 557 314S796 428 920 200" fill="none" stroke="url(#line)" stroke-width="1.6"/>
+<circle r="4" fill="#fff6cf" class="traveler"><animateMotion dur="21s" repeatCount="indefinite"><mpath href="#trail"/></animateMotion></circle><g id="dust"></g></svg>
+<div id="stars"></div></div></div>
+<div class="bottom"><a href="#explore"><span data-t="explore"></span><svg><use href="#arrow"/></svg></a><button class="motion" data-action="motion" aria-label="Pause animation">Ⅱ</button></div>
+</section>
+<section id="explore">
+<div class="eyebrow"><svg><use href="#spark"/></svg><span data-t="nav"></span></div>
+<h2 data-t="choose"></h2><p class="bridge" data-t="bridge"></p><div id="topics"></div><div id="paths"></div><div id="detail"></div>
+</section>
+<section id="about"><div class="eyebrow"><svg><use href="#spark"/></svg>8 &amp; 80</div><h2 data-t="why"></h2><p data-t="whyText"></p><button class="how" data-action="story" data-t="story"></button></section>
+</main>
+<footer><a class="logo" href="#year">8<i>&amp;</i>80</a><button data-action="privacy" data-t="privacy"></button><a href="mailto:hei@8and80.me">hei@8and80.me</a><a href="/me" data-t="calls"></a><a href="#year" data-t="top"></a></footer>
+<dialog aria-labelledby="modalTitle"><button class="close" data-action="close" aria-label="Close">×</button><div id="inside" aria-live="polite"></div></dialog>
+<script type="module" src="/brand/home.js"></script></body></html>
