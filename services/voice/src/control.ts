@@ -229,7 +229,7 @@ export function controlPlane(deps: LoopDeps, secret: string | readonly string[] 
       }
 
       if (url.pathname === '/' && req.method === 'GET' && !url.searchParams.has('invite')) {
-        return html(res, 200, portfolio(), { 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" });
+        return html(res, 200, portfolio(), { 'content-security-policy': "default-src 'self'; connect-src 'self' https://year.8and80.me; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" });
       }
       if (url.pathname === '/api/waitlist' && req.method === 'POST') {
         if (req.headers['content-type'] !== 'application/json' || req.headers['sec-fetch-site'] !== 'same-origin') return send(res, 403, {});

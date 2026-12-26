@@ -164,3 +164,15 @@ html[lang] .hero h1{font-size:min(6.4vw,11vh,130px)}
 
 @media(min-width:801px){.hero .flight{mask-image:linear-gradient(to right,transparent 0%,black 24%)}}
 .modules .module{text-align:left}
+.voices{position:absolute;top:100%;left:0;width:min(42vw,475px);margin:30px 0 0;padding:2px 0 2px 19px;border-left:1px solid #ffdaa18c;text-shadow:0 2px 12px #041427}
+.voices figcaption{font:500 10px/1.4 DM;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.voices blockquote{margin:8px 0 0;font:italic 410 clamp(18px,1.48vw,24px)/1.24 News,Georgia,serif;text-wrap:pretty;overflow-wrap:anywhere}
+@media(max-width:800px){
+ .hero:has(.voices:not([hidden])){height:max(100svh,calc(560px + min(64vw,360px)))}
+ .voices{width:min(90%,410px);left:50%;transform:translateX(-50%);border:0;padding:0;margin-top:26px}
+ .voices blockquote{font-size:18px;text-wrap:balance}
+}
+@media(min-width:801px) and (max-width:1120px){
+ .hero:has(.voices:not([hidden])){min-height:800px}
+ .voices{margin-top:20px;width:46vw}
+}

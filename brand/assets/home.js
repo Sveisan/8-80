@@ -1,4 +1,4 @@
-/* global document, localStorage, matchMedia, fetch */
+/* global document, localStorage, matchMedia, fetch, setInterval, clearInterval */
 const $=s=>document.querySelector(s),modal=$('dialog'),inside=$('#inside')
 let no=false,t,choice
 try{no=localStorage.getItem('lang')==='no'}catch{/* Language choice stays in memory when storage is unavailable. */}
@@ -27,6 +27,7 @@ function render(){
 
  $('.modules').innerHTML=modules.map(([id,en,nb])=>'<div class="module">'+icon(id)+'<h3>'+products[id]+'</h3><p>'+tr(en,nb)+'</p><button data-action="join" data-product="'+id+'">'+t.join+'</button></div>').join('')
  motion()
+ loadVoices()
 }
 function show(label,title,content){
  inside.innerHTML='<div class="eyebrow">'+label+'</div><h2 tabindex="-1" id="modalTitle">'+title+'</h2>'+content
@@ -48,6 +49,7 @@ function join(){
 }
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 function motion(){
+ scheduleVoice()
 
  document.documentElement.classList.toggle('paused',paused)
  const s=$('.orbit');if(paused)s.pauseAnimations();else s.unpauseAnimations()
@@ -83,4 +85,34 @@ function icon(i){
  ][i]
  return '<svg viewBox="0 0 40 40" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round" d="'+d+'"/></svg>'
 }
+// The feed contains only reviewed, consented quotes. An empty feed leaves the hero untouched.
+let request=0,rotation,quotes=[],position=0
+const voices=$('.voices'),sentence=$('.voices blockquote')
+function scheduleVoice(){
+ clearInterval(rotation)
+ if(paused||document.hidden||quotes.length<2)return
+ rotation=setInterval(()=>{
+  position=(position+1)%quotes.length
+  sentence.textContent='“'+quotes[position]+'”'
+  sentence.animate([{opacity:0},{opacity:1}],650)
+ },8000)
+}
+async function loadVoices(){
+ const current=++request
+ quotes=[];position=0;voices.hidden=true;sentence.textContent=''
+ scheduleVoice()
+ try{
+  const response=await fetch('https://year.8and80.me/voices/'+(no?'no':'en'),{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'})
+  if(!response.ok)return
+  const items=await response.json()
+  if(current!==request||!Array.isArray(items))return
+  quotes=[...new Set(items.filter(v=>typeof v==='string'&&v.trim()&&v.length<=160))]
+  if(!quotes.length)return
+  $('.voices figcaption').textContent=tr('In their own words','Med egne ord')
+  sentence.textContent='“'+quotes[0]+'”'
+  voices.hidden=false
+  scheduleVoice()
+ }catch{/* The homepage works independently of the quote feed. */}
+}
+document.addEventListener('visibilitychange',()=>document.hidden?scheduleVoice():loadVoices())
 render()
