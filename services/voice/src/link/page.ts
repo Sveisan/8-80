@@ -35,6 +35,7 @@ const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 /** How the page was reached, and so what it may offer. */
 export interface PageView {
+  talkPilot?: boolean;
   encouragement?: EncouragementView;
   /**
    * `link` is a code from a text: the whole page. `browser` is the cookie on
@@ -320,6 +321,7 @@ export function reschedulePage(
   return shell(
     `
     <h1${state?.paused && view.justPaused ? ' class="motion-highlight"' : ''}>${say(title)}</h1>
+    ${view.talkPilot ? '<p><a href="/me/talk">Talk now</a></p>' : ''}
     ${status && (!view.skipUndo || view.scheduleNote !== 'page.skip.saved') ? `<div class="account-notice${view.scheduleNote === 'page.account.resume.saved' ? ' motion-highlight' : ''}">
       <p role="status">${esc(status)}</p>
     </div>` : ''}
